@@ -1,717 +1,324 @@
 # README  
 
 初回更新日: 2026/08/09(日)  
-最終更新日: 2026/11/19(木)  
-作成者: norder, Gemini 3.6 Flash
+最終更新日: 2026/12/02(水)  
+作成者: norder  
 
-`#Neovim` `#WezTerm` `#Yazi` `#環境構築`  
-`#neovim` `#wezterm` `#yazi` `#setup`  
 
 ## 1. 概要  
 
-### 1.1. はじめに  
+本資料は, `norder-lab/dotfiles` を用いて開発環境を再現するための手順書および設定リファレンスです.  
+OS 本体のパッケージマネージャへの依存を最小限に抑え, ツール群を `mise` に集約することで, 複数環境で同一の開発体験を再構築できるようにすることを目的とします.  
 
-本備忘録は, Windows環境において **Neovim・WezTerm・Yazi** を導入し, 自分の設定を別のPCへ移行する際に, 可能な限り迷わず環境を再構築できるようにすることを目的とした備忘録です.  
+### 1.1. 目的  
 
-本環境では, 主に以下の3つのツールを組み合わせて使用します.  
+- Debian 系 Linux (WSL およびデスクトップ環境) と Windows ネイティブ環境の設定を単一リポジトリで一元管理する.  
+- シンボリックリンクを使わず実体コピー方式を採用し, 展開後の環境をリポジトリから疎結合に保つ.  
+- `install.sh` および `install.ps1` による自動展開を導入し, 手動セットアップの手間と手順ミスを削減する.  
 
-- **Neovim:** メインエディタ  
-- **WezTerm:** ターミナルエミュレータ  
-- **Yazi:** ターミナルファイルマネージャ  
+### 1.2. 全体構成  
 
-設定ファイルはGitHub上で管理しており, 本備忘録と設定ファイルを合わせて利用することで, 新しいPCでも同様の開発環境を構築できるようにします.  
-
-また, 本備忘録ではWindows環境での導入を前提としています.  
-
-### 1.2. 使用環境  
-
-**OS:** Windows 11  
-**Shell:** Command Prompt  
-**Editor:** Neovim  
-**Terminal:** WezTerm  
-**File Manager:** Yazi  
-
-### 1.3. 全体構成  
+本環境では, ターミナルエミュレータ上でシェル・ファイラ・エディタを連携させて使用します.  
 
 ```mermaid  
 flowchart LR  
-    W[WezTerm] --> C[Command Prompt]  
-    C --> Y[Yazi]  
-    C --> N[Neovim]  
-    Y --> N  
+    W[WezTerm] --> S[Shell: bash / PowerShell]  
+    S -->|y| Y[Yazi]  
+    S -->|nvim| N[Neovim]  
+    Y -->|ファイル選択| N  
+    N -->|:q / :qa| Y  
+    Y -->|q| S  
 ```  
 
-基本的には, **WezTermを起動し, その中でCommand Prompt・Yazi・Neovimを使用する**構成です.  
+- **WezTerm:** ターミナルエミュレータ  
+- **Yazi:** ターミナルファイルマネージャ  
+- **Neovim:** メインテキストエディタ  
+- **mise:** 言語ランタイムおよび CLI ツール群の一括管理  
 
 
-## 2. 前提条件  
+## 2. 前提条件・対象環境  
 
-### 2.1. 必要なソフトウェア  
+### 2.1. 対象環境  
 
-以下のソフトウェアを使用します.  
+| 環境 | 対象 OS / シェル | セットアップ入口 |  
+|:---|:---|:---|  
+| Linux (WSL / Desktop) | Debian 系 Linux / `bash` | `install.sh` |  
+| Windows ネイティブ | Windows 11 / `PowerShell` (一部 `cmd`) | `install.ps1` |  
 
-| ソフトウェア    | 用途                                  |  
-|:---------------:|:--------------------------------------|  
-| Git for Windows | Gitの利用およびYaziの`file.exe`       |  
-| Rust / Cargo    | Tree-sitter CLIの導入                 |  
-| Neovim          | テキストエディタ                      |  
-| WezTerm         | ターミナルエミュレータ                |  
-| Yazi            | ターミナルファイルマネージャ          |  
-| ripgrep         | Neovimなどからの高速検索              |  
-| fd              | Yaziからのファイル検索                |  
-| fzf             | YaziやNvimで使える検索ツール          |  
-| Cica            | ソフトウェアではなく, フォント        |  
-| zenhan          | IMEをコマンドから切り替えられるツール |  
+### 2.2. 導入ツール・言語  
 
-### 2.2. 推奨する導入順序  
+ツール群は管理元を最小限に分離して導入します.  
 
-新しいPCでは, 以下の順番で導入してください.  
+| 管理元 | ツール・言語 | 用途 |  
+|:---|:---|:---|  
+| `apt` (Linux 最小基盤) | `curl`, `ca-certificates` | アーカイブおよび `mise` の取得 |  
+| `winget` (Windows 最小基盤) | `Git.Git`, `jdx.mise` | Git (`file.exe` 含む) および `mise` 本体の導入 |  
+| `mise` (言語ランタイム) | `rust`, `zig`, `java` (`temurin-21`), `python` (`3.12`) | 各言語の開発環境 (`zig` は C/C++ コンパイラ兼務) |  
+| `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf`, `git` | エディタ, ファイラ, 検索, 差分表示 |  
+| 個別導入 (GUI / OS 連携) | `WezTerm`, フォント (`Cica` 等) | ターミナル描画およびアイコン・日本語表示 |  
 
-1. Git for Windows  
-2. Rust / Cargo  
-3. ripgrep  
-4. fd  
-5. fzf  
-6. Tree-sitter CLI  
-7. zenhan  
-8. Neovim  
-9. WezTerm  
-10. Yazi  
-11. Cica  
-12. Neovim設定  
-13. WezTerm設定  
-14. Yazi設定  
-15. 各ツールの動作確認  
-
-依存関係のあるツールを先に導入することで, 設定ファイルを配置した後のトラブルを減らします.  
+> [!NOTE]  
+> Windows 環境における `mise` 経由での一部ツールの導入挙動および `install.ps1` 全体の動作は未検証です. 環境によっては個別導入が必要になる可能性があります.  
 
 
-## 3. 共通環境の導入  
+## 3. ディレクトリ構成  
 
-### 3.1. Git for Windows  
+OS 共通の設定ファイルはすべて小文字のディレクトリ名で `config/` 配下に集約し, OS 固有のシェル設定のみ `os/` 配下へ分離します.  
 
-YaziではWindows上でファイルのMIME typeを判定するために`file.exe`を利用します.  
-Yazi公式ドキュメントでは, WindowsではGit for Windowsに含まれる`file.exe`を利用する方法が推奨されています.  
-
-Gitが未導入の場合は, 以下を実行してください.  
-
-```cmd  
-winget install Git.Git  
+```text  
+dotfiles/  
+├── README.md          # 本資料  
+├── install.sh         # Debian 系 Linux (WSL・デスクトップ) 用セットアップスクリプト  
+├── install.ps1        # Windows 用セットアップスクリプト  
+├── os/  
+│   ├── linux/  
+│   │   └── .bashrc    # bash 設定 (mise 有効化, fzf 連携, yazi ラッパー)  
+│   └── windows/  
+│       ├── profile.ps1 # PowerShell プロファイル  
+│       └── y.bat      # Command Prompt 用 yazi ラッパー  
+└── config/            # 全 OS 共通設定 (すべて小文字に統一)  
+    ├── git/  
+    │   └── config     # Git・delta 設定 (個人情報は ~/.config/git/local へ分離)  
+    ├── mise/  
+    │   └── config.toml # ツール・言語バージョン定義  
+    ├── nvim/  
+    │   ├── init.lua  
+    │   └── lua/  
+    │       ├── autocmd.lua  
+    │       ├── keymaps.lua  
+    │       ├── options.lua  
+    │       └── plugins.lua  
+    ├── wezterm/  
+    │   ├── wezterm.lua  
+    │   └── keybind.lua  
+    └── yazi/  
+        └── yazi.toml  
 ```  
 
-インストール後, Command Promptを再起動してください.  
 
-Gitが正しく導入されていることを確認します.  
+## 4. セットアップ手順  
 
-```cmd  
+### 4.1. Debian 系 Linux (WSL・デスクトップ共通)  
+
+真っさらな Debian 環境で `git` を事前に導入せず, `curl` のみでアーカイブを取得して環境を構築します.  
+
+#### 4.1.1. 最小ツールの導入 (未導入の場合)  
+
+`curl` が入っていない初期環境では, 先に以下を実行します.  
+
+```bash  
+sudo apt update && sudo apt install -y curl ca-certificates  
+```  
+
+#### 4.1.2. 一括セットアップの実行  
+
+以下のワンライナーを実行します.  
+
+```bash  
+curl -fsSL [https://github.com/norder-lab/dotfiles/archive/refs/heads/main.tar.gz](https://github.com/norder-lab/dotfiles/archive/refs/heads/main.tar.gz) | tar -xz && bash dotfiles-main/install.sh && rm -rf dotfiles-main  
+```  
+
+このコマンドにより, 以下の処理が順に実行されます.  
+
+1. `config/` 配下の各ディレクトリを `~/.config/` へ実体コピーします (既存ディレクトリがある場合はタイムスタンプ付き `.bak` へ退避).  
+2. `os/linux/.bashrc` を `~/.bashrc` へ実体コピーします.  
+3. `mise` 本体を `~/.local/bin/mise` へ導入し, `mise install` で `config/mise/config.toml` に定義された全ツールをインストールします.  
+4. 展開に使用した一時フォルダ `dotfiles-main` を削除します.  
+
+#### 4.1.3. シェル設定の反映と確認  
+
+以下を実行して `.bashrc` を読み込み, `mise` と各ツールへパスが通っていることを確認します.  
+
+```bash  
+source ~/.bashrc  
+mise list  
+```  
+
+`config/mise/config.toml` に記載したすべてのツールとバージョンが一覧表示されれば成功です.  
+
+### 4.2. デスクトップ環境ありの Linux 向け追加手順  
+
+GUI を備えた Debian 系 Linux へ直接導入する場合は, CLI 環境に加えて以下の OS 連携コンポーネントを導入します. [未検証]  
+
+- **WezTerm 本体とフォント:** 公式手順に従い `WezTerm` 本体および表示用フォント (`Cica` や Nerd Font 系) を導入します. 設定ファイルは `~/.config/wezterm/` に配置済みのためそのまま反映されます.  
+- **クリップボード連携:** Neovim や Yazi のヤンクを OS のクリップボードと同期するため, ディスプレイサーバに応じて導入します.  
+  - X11 環境: `sudo apt install -y xclip`  
+  - Wayland 環境: `sudo apt install -y wl-clipboard`  
+- **日本語入力 (IME):** 必要に応じて `sudo apt install -y fcitx5 fcitx5-mozc` を導入します.  
+
+### 4.3. Windows ネイティブ環境  
+
+PowerShell から以下のワンライナーを実行します. [未検証]  
+
+```powershell  
+irm [https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip](https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip) -OutFile d.zip; Expand-Archive d.zip -Force; .\d\dotfiles-main\install.ps1; Remove-Item d.zip, d -Recurse -Force  
+```  
+
+このスクリプトにより, 以下の処理が実行されます.  
+
+1. ユーザー環境変数 `XDG_CONFIG_HOME` を `%USERPROFILE%\.config` に, `YAZI_CONFIG_HOME` を `%USERPROFILE%\.config\yazi` に設定します.  
+2. `config/` 配下を `%USERPROFILE%\.config\` へ実体コピーします (既存があれば `.bak` へ退避).  
+3. `os/windows/profile.ps1` を PowerShell プロファイル (`$PROFILE`) へ, `os/windows/y.bat` を `%USERPROFILE%\.local\bin\` へコピーして PATH を通します.  
+4. `winget` で `Git.Git` と `jdx.mise` を導入し, `mise install` でツール群を復元します.  
+
+実行後, ターミナルを再起動し, `mise list` でツールが導入されていることを確認します.  
+
+#### 4.3.1. Windows 固有の追加導入 (必要に応じて)  
+
+- **WezTerm 本体:** `winget install wez.wezterm` で導入します.  
+- **Yazi の MIME 判定 (`file.exe`):** Yazi がファイル種別を判定できない場合, ユーザー環境変数 `YAZI_FILE_ONE` に `C:\Program Files\Git\usr\bin\file.exe` を設定します.  
+- **zenhan (Neovim の IME 切替):** 必要に応じて [iuchim/zenhan](https://github.com/iuchim/zenhan) を導入し, PATH の通ったディレクトリへ配置します.  
+
+### 4.4. Git ユーザー情報の設定  
+
+第三者とのリポジトリ共有時に個人情報が混入しないよう, `config/git/config` には `[user]` を直書きせず外部ファイルを読み込む構成とします.  
+
+`config/git/config` に以下が含まれていることを前提とします.  
+
+```ini  
+[include]  
+    path = ~/.config/git/local  
+```  
+
+環境構築後, 各端末で `~/.config/git/local` を作成し, 利用者自身の名義を記述します.  
+
+```ini  
+[user]  
+    name = <ユーザー名>  
+    email = <メールアドレス>  
+```  
+
+作成後, 以下で正しく読み込まれていることを確認します.  
+
+```bash  
+git config --list --show-origin | grep user  
+```  
+
+`~/.config/git/local` 由来の `user.name` と `user.email` が表示されれば完了です.  
+
+
+## 5. 初回起動と動作確認  
+
+### 5.1. ツール群の導入確認  
+
+新しいターミナルを開き, 主要コマンドのバージョン出力を確認します.  
+
+```bash  
+nvim --version  
+yazi --version  
 git --version  
-```  
-
-また, Git for Windowsの`file.exe`が以下に存在することを確認してください.  
-
-```text  
-C:\Program Files\Git\usr\bin\file.exe  
-```  
-
-必要に応じて, 環境変数`YAZI_FILE_ONE`に以下のパスを設定します.  
-
-```text  
-C:\Program Files\Git\usr\bin\file.exe  
-```  
-
-### 3.2. Rust / Cargo  
-
-Tree-sitter CLIをCargoから導入するためにRustが必要です.  
-
-Rustが未導入の場合は, Rust公式のインストーラを使用して導入してください.  
-
-導入後, 以下のコマンドで確認します.  
-
-```cmd  
-rustc --version  
-cargo --version  
-```  
-
-### 3.3. ripgrep  
-
-Neovimの検索機能などで使用するため, ripgrepを導入します.  
-
-```cmd  
-winget install BurntSushi.ripgrep.MSVC  
-```  
-
-導入後, 以下で確認します.  
-
-```cmd  
+delta --version  
 rg --version  
-```  
-
-### 3.4. fd  
-
-Yaziでのファイル検索などに使用するため, `fd`を導入します.  
-
-```cmd  
-winget install sharkdp.fd  
-```  
-
-導入後, 以下で確認します.  
-
-```cmd  
 fd --version  
-```  
-
-### 3.4. fzf  
-
-Yaziでのファイル検索やNvimでの検索に使用するため, `fzf`を導入します.  
-
-```cmd  
-winget install junegunn.fzf  
-```  
-
-導入後, 以下で確認します.  
-
-```cmd  
 fzf --version  
 ```  
 
-### 3.5. Tree-sitter CLI  
+すべてエラーなくバージョンが表示されれば, PATH とバイナリの配置は正常です.  
 
-NeovimのTree-sitter関連機能で使用するため, Tree-sitter CLIを導入します.  
+### 5.2. Neovim の初回起動と確認  
 
-```cmd  
-cargo install tree-sitter-cli --locked  
-```  
-
-導入後, 以下で確認します.  
-
-```cmd  
-tree-sitter --version  
-```  
-
-### 3.5. zenhan  
-
-Neovimで, 日本語切り替えの際の手間を軽減するため, 導入します.  
-
-対応するOSのものを以下のGithubのURLからダウンロード・インストールしてください.  
-
-[Github: iuchim/zenhan](https://github.com/iuchim/zenhan)  
-
-その後, 環境変数にパスを通し, 以下で全角半角が切り替わることを確認します.  
-
-```cmd  
-zenhan 0  
-zenhan 1  
-```  
-
-## 4. Neovim  
-
-### 4.1. 概要  
-
-Neovimをメインエディタとして使用します.  
-
-設定ファイルはGitHubで管理しており, Windowsでは以下のディレクトリをNeovimの設定ディレクトリとして使用します.  
-
-```text  
-%LOCALAPPDATA%\nvim  
-```  
-
-NeovimはWindowsの標準設定ディレクトリとして`%LOCALAPPDATA%\nvim`を使用します.  
-
-### 4.2. 導入手順  
-
-#### 4.2.1. Neovim本体の導入  
-
-以下を実行してください.  
-
-```cmd  
-winget install Neovim.Neovim  
-```  
-
-導入後, 以下で確認します.  
-
-```cmd  
-nvim --version  
-```  
-
-### 4.3. 設定ファイルの配置  
-
-Neovimの設定ディレクトリを作成します.  
-
-```cmd  
-mkdir "%LOCALAPPDATA%\nvim"  
-```  
-
-GitHubに保存している`nvim`フォルダの**中身**を以下へコピーしてください.  
-
-```text  
-%LOCALAPPDATA%\nvim\  
-```  
-
-最終的な構成は以下のようになります.  
-
-```text  
-%LOCALAPPDATA%\nvim\  
-├── init.lua  
-└── lua\  
-    ├── autocmd.lua  
-    ├── keymaps.lua  
-    ├── options.lua  
-    └── plugins.lua  
-```  
-
-### 4.4. 初回起動  
-
-Command Promptから以下を実行してください.  
-
-```cmd  
-nvim  
-```  
-
-初回起動時には, lazy.nvimなどのプラグインマネージャによってプラグインのインストールが行われる場合があります.  
-
-プラグインのインストールが完了するまで待ってください.  
-
-その後, Neovimを一度終了して再起動してください.  
-
-### 4.5. 動作確認  
-
-Neovim内で以下を確認してください.  
+`nvim` を起動すると, プラグインマネージャ (`lazy.nvim`) によるプラグインの初回導入が自動で走ります. 完了後に一度再起動し, Neovim 内で以下を確認します.  
 
 ```vim  
 :checkhealth  
-```  
-
-プラグイン管理には以下を使用します.  
-
-```vim  
 :Lazy  
 ```  
 
-### 4.6. ディレクトリ構造  
+致命的なエラーが出ていないことを確認します.  
 
-```text
-nvim/
-├── init.lua
-└── lua/
-    ├── autocmd.lua
-    ├── keymaps.lua
-    ├── options.lua
-    └── plugins.lua
-```  
+### 5.3. Yazi の起動とディレクトリ移動確認  
 
-### 4.7. 重要なキーバインド  
+シェル上で `y` を実行して Yazi を起動し, 任意のディレクトリへ移動したあとに `q` で終了します.  
+終了後のシェルのカレントディレクトリが, Yazi で最後に開いていたディレクトリへ移動していれば連携は正常です.  
 
-以下は, 独自設定の中でも特に使用頻度が高いものです.  
 
-| キー         | モード          | 説明                                         |  
-|:------------:|:---------------:|:---------------------------------------------|  
-| `<C-h>`      | Insert          | カーソルを左へ移動                           |  
-| `<C-j>`      | Insert          | カーソルを下へ移動                           |  
-| `<C-k>`      | Insert          | カーソルを上へ移動                           |  
-| `<C-l>`      | Insert          | カーソルを右へ移動                           |  
-| `<C-h>`      | Normal          | 前のバッファへ移動                           |  
-| `<C-l>`      | Normal          | 次のバッファへ移動                           |  
-| `:bd`        | Command         | 現在のバッファを削除                         |  
-| `<leader>d`  | Normal          | Yaziファイラを開く                           |  
-| `<leader>c`  | Normal / Visual | コメントを切り替え                           |  
-| `<leader>tp` | Normal          | プロジェクト内のTODOなどのタグを検索         |  
-| `<leader>tl` | Normal          | 現在のファイル内のTODOなどのタグを検索       |  
-| `<leader>m`  | Normal          | ファイルの, や. の変換や行末のスペースを追加 |  
-| `<leader>ff` | Normal          | fzfファイル検索                              |  
-| `<leader>fg` | Normal          | fzf文字列検索                                |  
-| `<leader>fb` | Normal          | fzfバッファ検索                              |  
-| `<leader>fh` | Normal          | fzfファイル履歴検索                          |  
-| `<leader>fc` | Normal          | fzfコミット履歴検索                          |  
+## 6. 主要キーバインド  
 
-`<leader>`は`<Space>`に設定しています.  
+### 6.1. Neovim  
 
+`<leader>` は `<Space>` に割り当てています.  
 
-## 5. WezTerm  
+| キー | モード | 説明 |  
+|:---:|:---:|:---|  
+| `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | Insert | カーソルを左 / 下 / 上 / 右へ移動 |  
+| `<C-h>` / `<C-l>` | Normal | 前 / 次のバッファへ移動 |  
+| `:bd` | Command | 現在のバッファを削除 |  
+| `<leader>d` | Normal | Yazi ファイラを開く |  
+| `<leader>c` | Normal / Visual | コメントを切り替え |  
+| `<leader>tp` | Normal | プロジェクト内の TODO 等のタグを検索 |  
+| `<leader>tl` | Normal | 現在ファイル内の TODO 等のタグを検索 |  
+| `<leader>m` | Normal | ファイルの `,` や `.` の変換・行末スペース追加 |  
+| `<leader>ff` | Normal | `fzf` ファイル検索 |  
+| `<leader>fg` | Normal | `fzf` 文字列検索 |  
+| `<leader>fb` | Normal | `fzf` バッファ検索 |  
+| `<leader>fh` | Normal | `fzf` ファイル履歴検索 |  
+| `<leader>fc` | Normal | `fzf` コミット履歴検索 |  
 
-### 5.1. 概要  
+### 6.2. WezTerm  
 
-WezTermをメインのターミナルエミュレータとして使用します.  
+設定変更後は `Ctrl + Shift + R` で再読み込みできます.  
 
-設定ファイルは複数ファイルに分割して管理しています.  
+| キー | 説明 |  
+|:---:|:---|  
+| `Alt + D` | 下方向に Pane を追加 |  
+| `Alt + R` | 右方向に Pane を追加 |  
+| `Alt + W` | 現在の Pane を閉じる |  
+| `Alt + H` / `J` / `K` / `L` | 左 / 下 / 上 / 右の Pane へ移動 |  
 
-### 5.2. 導入手順  
+### 6.3. Yazi  
 
-以下を実行してください.  
+| キー | 説明 |  
+|:---:|:---|  
+| `:` | コマンド入力 |  
+| `.` | 隠しファイル表示の切り替え |  
+| `~` | キーバインドヘルプを表示 |  
+| `Space` | ファイルを選択 |  
+| `y` / `c` | ファイルをヤンク / パスをコピー |  
+| `f` | リアルタイムでファイルを絞り込み |  
+| `s` / `S` | `fd` でファイル検索 / `rg` で文字列検索 |  
+| `z` | `fzf` によるリアルタイム検索 |  
+| `tt` / `1` ～ `9` / `<C-t>` | 新規タブ作成 / タブ移動 / 現在タブを閉じる |  
+| `q` | Yazi を終了 |  
 
-```cmd  
-winget install wez.wezterm  
-```  
 
-導入後, 以下で確認します.  
+## 7. 解説・運用方針  
 
-```cmd  
-wezterm --version  
-```  
+### 7.1. 実体コピー方式の設計意図  
 
-### 5.3. 設定ファイルの配置  
+シンボリックリンクや Windows のジャンクションを使用しない理由は, 以下の通りです.  
 
-本環境では, 以下のディレクトリを使用します.  
+- **疎結合の維持:** 展開後にクローンしたリポジトリを移動・削除しても, `~/.config/` 配下の実体が壊れません.  
+- **OS 間の挙動差の排除:** Windows における権限やシンボリックリンク周りの制約を回避し, Linux と同じ単純なファイル配置ロジックで統一できます.  
 
-```text  
-%USERPROFILE%\.config\wezterm\  
-```  
+### 7.2. 設定変更時の管理フロー  
 
-ディレクトリが存在しない場合は作成してください.  
+実体コピー方式のため, `~/.config/` 配下を直接編集しただけでは Git リポジトリ側へ反映されません.  
+設定を更新した場合は, 以下の手順でリポジトリへ同期します.  
 
-```cmd  
-mkdir "%USERPROFILE%\.config\wezterm"  
-```  
+1. 変更した設定ファイルをローカルの `dotfiles/config/` (または `dotfiles/os/`) へコピーする.  
+2. 新規ツールや外部依存を増やした場合は, `config/mise/config.toml` および本 README もあわせて更新する.  
+3. コミットして GitHub へプッシュする.  
 
-GitHubに保存している`wezterm`フォルダの中身を以下へコピーしてください.  
+### 7.3. トラブル発生時の確認事項  
 
-```text  
-%USERPROFILE%\.config\wezterm\  
-```  
+- **コマンドが見つからない:** ターミナルを再起動し, `mise activate` がシェル設定の先頭付近で読み込まれているか確認します.  
+- **Linux 側で設定フォルダが認識されない:** Windows 環境からリネームした場合, Git の `core.ignorecase` によりリモート側が大文字のまま残っている可能性があります. `git mv Old tmp && git mv tmp old` の2段階で小文字へ修正します.  
+- **ネイティブ拡張や Rust クレートで `cc` が要求される:** OS 側に `gcc` を入れていない構成のため, `zig cc` をラッパー経由で `cc` として呼び出すか, 必要に応じて `CC="zig cc"` を指定します.  
 
-最終的な構成は以下のようになります.  
 
-```text  
-%USERPROFILE%\.config\wezterm\  
-├── keybind.lua  
-└── wezterm.lua  
-```  
+## 8. 注意事項  
 
-WezTermはWindowsでも`%USERPROFILE%\.config\wezterm\wezterm.lua`を設定ファイルとして利用できます.  
+> [!IMPORTANT]  
+> `config/git/config` に個人の `name` や `email` を直接記述しないでください. リポジトリを公開・共有した際に第三者の環境へ個人名義が混入する原因になります.  
 
-### 5.4. 設定の反映  
+> [!WARNING]  
+> セットアップスクリプトは既存の設定ディレクトリやプロファイルをタイムスタンプ付きの `.bak` へ自動退避します. 繰り返し実行すると `.bak` ディレクトリが蓄積するため, 動作確認後に不要なバックアップは手動で削除してください.  
 
-WezTerm起動中に設定を変更した場合は, 以下で設定を再読み込みできます.  
 
-```text  
-Ctrl + Shift + R  
-```  
+## 9. 参考  
 
-設定ファイルにエラーがある場合は, WezTermの起動時や再読み込み時にエラーが表示されるため確認してください.  
-
-### 5.5. キーバインド  
-
-|キー |説明 |  
-|:---: |:--- |  
-|`Alt + D` |下方向にTerminalを追加 |  
-|`Alt + R` |右方向にTerminalを追加 |  
-|`Alt + W` |現在のPaneを閉じる |  
-|`Alt + H` |左のPaneへ移動 |  
-|`Alt + J` |下のPaneへ移動 |  
-|`Alt + K` |上のPaneへ移動 |  
-|`Alt + L` |右のPaneへ移動 |  
-
-### 5.6. 基本的な使用方法  
-
-基本的には, 以下のようなレイアウトで使用します.  
-
-```mermaid  
-flowchart LR  
-    A[WezTerm] --> B[Main Terminal]  
-    A --> C[Right Terminal]  
-    B --> D[Neovim / Yazi]  
-```  
-
-必要に応じて`Alt + R`や`Alt + D`でPaneを追加し, `Alt + H/J/K/L`でPane間を移動します.  
-
-
-## 6. Yazi  
-
-### 6.1. 概要  
-
-Yaziをターミナル上で使用するファイルマネージャとして利用します.  
-
-Yaziからファイルを選択し, Neovimで編集することを基本的な操作とします.  
-
-### 6.2. 導入手順  
-
-以下を実行してください.  
-
-```cmd  
-winget install sxyazi.yazi  
-```  
-
-導入後, 以下で確認します.  
-
-```cmd  
-yazi --version  
-```  
-
-### 6.3. 設定ファイルの配置  
-
-WindowsにおけるYaziの設定ディレクトリは以下です.  
-
-```text  
-%APPDATA%\Roaming\yazi\config\  
-```  
-
-ディレクトリが存在しない場合は作成してください.  
-
-```cmd  
-mkdir "%APPDATA%\Roaming\yazi\config"  
-```  
-
-GitHubに保存している`yazi`フォルダの中身を以下へコピーしてください.  
-
-```text  
-%APPDATA%\Roaming\yazi\config\  
-```  
-
-最終的な構成は以下のようになります.  
-
-```text  
-%APPDATA%\Roaming\yazi\config\  
-├── keymap.toml  
-├── theme.toml  
-└── yazi.toml  
-```  
-
-### 6.4. `y.bat`の配置  
-
-Yazi終了後も, Yazi内で最後に移動していたディレクトリをCommand Promptのカレントディレクトリとして引き継ぐため, `y.bat`を使用します.  
-
-`y.bat`はPATHの通ったディレクトリに配置してください.  
-
-例として, 以下のようなディレクトリを使用できます.  
-
-```text  
-%USERPROFILE%\bin\  
-```  
-
-その場合は, 以下のような構成になります.  
-
-```text  
-%USERPROFILE%\bin\  
-└── y.bat  
-```  
-
-`y.bat`の内容は以下です.  
-
-```bat  
-@echo off  
-
-set tmpfile=%TEMP%\yazi-cwd.%random%  
-
-yazi.exe %* --cwd-file="%tmpfile%"  
-
-if not exist "%tmpfile%" exit /b 0  
-
-set /p cwd=<"%tmpfile%"  
-
-if not "%cwd%"=="" if exist "%cwd%\" (  
-    cd /d "%cwd%"  
-)  
-
-del "%tmpfile%"  
-```  
-
-この`y.bat`がPATH上に存在することを確認してください.  
-
-```cmd  
-where y  
-```  
-
-### 6.5. Yaziの起動  
-
-以下のコマンドで起動できます.  
-
-```cmd  
-y  
-```  
-
-Yaziを終了した後も, Yazi内で移動していたディレクトリがCommand Promptへ引き継がれます.  
-
-### 6.6. Windowsにおける`file.exe`の設定  
-
-YaziはWindows上でMIME typeの判定に`file.exe`を利用します.  
-
-Git for Windowsを標準的な場所へインストールしている場合, 以下に存在します.  
-
-```text  
-C:\Program Files\Git\usr\bin\file.exe  
-```  
-
-必要に応じて, 環境変数`YAZI_FILE_ONE`へこのパスを設定してください.  
-
-### 6.7. キーバインド  
-
-|キー |説明 |  
-|:---: |:--- |  
-|`:` |Command入力 |  
-|`.` |隠しファイル表示の切り替え |  
-|`~` |キーバインドヘルプを表示 |  
-|`Space` |ファイルを選択 |  
-|`y` |ファイルをヤンク |  
-|`c` |パスをコピー |  
-|`f` |リアルタイムでファイルを絞り込み |  
-|`s` |`fd`によるファイル検索 |  
-|`S` |`rg`によるファイル内文字列 |  
-|`z` |`fzf`によるリアルタイムファイル検索 |  
-|`tt` |新しいタブを作成 |  
-|`1` ～ `9` |タブを移動 |  
-|`<C-t>` |現在のタブを閉じる |  
-|`q` |Yaziを終了 |  
-
-### 6.8. Neovimとの連携  
-
-Yaziからファイルを選択し, `Enter`などの設定済み操作によってNeovimでファイルを開きます.  
-
-基本的な操作の流れは以下です.  
-
-```mermaid  
-flowchart TD  
-    A[Command Prompt] -->|y| B[Yazi]  
-    B -->|ファイル選択| C[Neovim]  
-    C -->|:q / :qa| B  
-    B -->|q| A  
-```  
-
-
-## 7. 基本的な使用フロー  
-
-### 7.1. 起動から終了まで  
-
-普段の使用では, 以下の流れを基本とします.  
-
-1. WezTermを起動します.  
-2. 必要に応じて`Alt + R`または`Alt + D`でPaneを追加します.  
-3. `y`を実行してYaziを起動します.  
-4. Yaziで`f`または`s`を使用してファイルを検索します.  
-5. ファイルを選択してNeovimで開きます.  
-6. Neovimで編集します.  
-7. `:w`で保存します.  
-8. `:q`または`:qa`でNeovimを終了します.  
-9. Yaziへ戻った場合は`q`で終了します.  
-10. 必要に応じてCommand Promptで`exit`を実行します.  
-
-### 7.2. 典型的な操作例  
-
-```text  
-WezTerm  
-  ↓  
-Command Prompt  
-  ↓  
-y  
-  ↓  
-Yazi  
-  ↓  
-ファイル検索  
-  ↓  
-Neovim  
-  ↓  
-編集・保存  
-  ↓  
-:q  
-  ↓  
-Yazi  
-  ↓  
-q  
-  ↓  
-Command Prompt  
-```  
-
-
-## 8. 新しいPCへの移行手順  
-
-### 8.1. 最初に行うこと  
-
-新しいPCでは, 前述の順番で必要なツールのインストールを完了させてください.  
-
-### 8.2. 設定ファイルの配置  
-
-以下の3か所へ設定ファイルをコピーしてください.  
-
-**Neovim**  
-
-```text  
-%LOCALAPPDATA%\nvim\  
-```  
-
-**WezTerm**  
-
-```text  
-%USERPROFILE%\.config\wezterm\  
-```  
-
-**Yazi**  
-
-```text  
-%APPDATA%\yazi\config\  
-```  
-
-さらに, `y.bat`をPATHの通ったディレクトリへ配置してください.  
-
-### 8.3. PATHの確認  
-
-新しいCommand Promptを開き, 以下を確認してください.  
-
-```cmd  
-where nvim  
-where wezterm  
-where yazi  
-where y  
-where rg  
-where fd  
-where fzf  
-where tree-sitter  
-where git  
-where zenhan  
-```  
-
-すべて必要な実行ファイルが見つかれば, 基本的なPATH設定は完了です.  
-
-### 8.4. 最終確認  
-
-以下を順番に確認してください.  
-
-```cmd  
-nvim  
-```  
-
-Neovimが起動し, プラグインが読み込まれることを確認します.  
-
-```cmd  
-wezterm  
-```  
-
-WezTermが起動し, 設定が反映されていることを確認します.  
-
-```cmd  
-y  
-```  
-
-Yaziが起動し, ファイル検索およびNeovimとの連携が動作することを確認します.  
-
-### 8.5. トラブル発生時の確認  
-
-問題が発生した場合は, 以下を順番に確認してください.  
-
-1. Command Promptを再起動してください.  
-2. `where <command>`でPATHを確認してください.  
-3. 各ツールの`--version`でインストール状態を確認してください.  
-4. Neovimでは`:checkhealth`を実行してください.  
-5. Neovimのプラグイン管理画面でプラグインのインストール状態を確認してください.  
-6. 設定ファイルの配置場所が正しいか確認してください.  
-7. 設定ファイル内で外部コマンドを直接指定している場合は, そのコマンドが新しいPCにも存在するか確認してください.  
-
-
-## 9. 設定ファイルの管理  
-
-### 9.1. GitHubとの対応  
-
-設定ファイルはGitHub上で管理しています.  
-
-各ツールの設定ファイルを変更した場合は, 新しいPCへ移行する際にも変更内容が反映されるよう, GitHub側の設定ファイルも更新してください.  
-
-### 9.2. 設定ファイルを変更した場合  
-
-設定ファイルを変更した場合は, 以下を確認してください.  
-
-- 新しいファイルが追加されていないか  
-- 外部コマンドへの依存が追加されていないか  
-- PATHへの追加が必要になっていないか  
-- プラグインやLSPなどの追加導入が必要になっていないか  
-- キーバインドを変更していないか  
-- このREADMEの導入手順を変更する必要がないか  
-
-特に, **新しいPCで設定ファイルをコピーするだけでは動作しないもの**を追加した場合は, 必ず本READMEにも導入手順を追加してください.  
-
+- [mise, mise-en-place Documentation(2026/12/02閲覧)](https://mise.jdx.dev/)  
+- [Neovim, Home - Neovim(2026/12/02閲覧)](https://neovim.io/)  
+- [Yazi, Yazi Documentation(2026/12/02閲覧)](https://yazi-rs.github.io/)  
+- [WezTerm, Wez's Terminal Emulator(2026/12/02閲覧)](https://wezterm.org/)  
+- [dandavison/delta, GitHub Repository(2026/12/02閲覧)](https://github.com/dandavison/delta)  
