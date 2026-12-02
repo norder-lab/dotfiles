@@ -1,0 +1,55 @@
+[user]
+    name = norder
+    email = norder.lab@gmail.com
+[core]
+    pager = delta
+[interactive]
+    diffFilter = delta --color-only
+[diff]
+    algorithm = histogram
+    context = 5
+[merge]
+    conflictStyle = zdiff3
+[delta]
+    navigate = true
+    side-by-side = true
+    line-numbers = true
+    keep-plus-minus-markers = true
+    tabs = 4
+    syntax-theme = Nord
+
+    # 削除行(背景はgray2でシンタックスを活かし、単語差分だけredで反転)
+    minus-style = syntax "#3B4252"
+    minus-non-emph-style = syntax "#3B4252"
+    minus-emph-style = bold "#222630" "#C5727A"
+    minus-empty-line-marker-style = normal "#3B4252"
+
+    # 追加行(背景はgray2でシンタックスを活かし、単語差分だけgreenで反転)
+    plus-style = syntax "#3B4252"
+    plus-non-emph-style = syntax "#3B4252"
+    plus-emph-style = bold "#222630" "#B1C89D"
+    plus-empty-line-marker-style = normal "#3B4252"
+
+    zero-style = syntax
+
+    # ヘッダー・ファイル装飾(blue1 / blue2 / gray4)
+    commit-style = bold "#81A1C1"
+    file-style = bold "#88C0D0"
+    file-decoration-style = "#4C566A" ul
+    hunk-header-style = file line-number syntax
+    hunk-header-file-style = "#88C0D0"
+    hunk-header-line-number-style = "#81A1C1"
+    hunk-header-decoration-style = "#4C566A" box
+
+    # 行番号(red / green / gray4 / gray3)
+    line-numbers-minus-style = "#BF616A"
+    line-numbers-plus-style = "#A3BE8C"
+    line-numbers-zero-style = "#4C566A"
+    line-numbers-left-style = "#434C5E"
+    line-numbers-right-style = "#434C5E"
+
+    # grep・空白エラー・blame(magenta / green / black0〜gray1)
+    grep-file-style = "#B48EAD"
+    grep-line-number-style = "#A3BE8C"
+    whitespace-error-style = reverse "#B48EAD"
+    blame-palette = "#191D24" "#1E222A" "#222630" "#242933" "#2E3440"

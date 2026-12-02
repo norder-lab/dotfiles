@@ -1,0 +1,12 @@
+[tools]
+rust = "latest"
+zig = "latest"
+git = "latest"
+java = "temurin-21"
+python = "3.12"
+neovim = "latest"
+yazi = "latest"
+delta = "latest"
+fd = "latest"
+ripgrep = "latest"
+fzf = "latest"
