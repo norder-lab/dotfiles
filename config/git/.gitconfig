@@ -1,6 +1,5 @@
-[user]
-    name = norder
-    email = norder.lab@gmail.com
+[include]  
+    path = ~/.config/git/local  
 [core]
     pager = delta
 [interactive]

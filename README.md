@@ -55,7 +55,7 @@ flowchart LR
 | `winget` (Windows 最小基盤) | `Git.Git`, `jdx.mise` | Git (`file.exe` 含む) および `mise` 本体の導入 |  
 | `mise` (言語ランタイム) | `rust`, `zig`, `java` (`temurin-21`), `python` (`3.12`) | 各言語の開発環境 (`zig` は C/C++ コンパイラ兼務) |  
 | `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf`, `git` | エディタ, ファイラ, 検索, 差分表示 |  
-| 個別導入 (GUI / OS 連携) | `WezTerm`, フォント (`Cica` 等) | ターミナル描画およびアイコン・日本語表示 |  
+| 個別導入 (GUI / OS 連携) | `WezTerm`, フォント (`Cica` `Nerd Font`) | ターミナル描画およびアイコン・日本語表示 |  
 
 > [!NOTE]  
 > Windows 環境における `mise` 経由での一部ツールの導入挙動および `install.ps1` 全体の動作は未検証です. 環境によっては個別導入が必要になる可能性があります.  
@@ -140,11 +140,10 @@ mise list
 
 GUI を備えた Debian 系 Linux へ直接導入する場合は, CLI 環境に加えて以下の OS 連携コンポーネントを導入します. [未検証]  
 
-- **WezTerm 本体とフォント:** 公式手順に従い `WezTerm` 本体および表示用フォント (`Cica` や Nerd Font 系) を導入します. 設定ファイルは `~/.config/wezterm/` に配置済みのためそのまま反映されます.  
+- **WezTerm 本体とフォント:** 公式手順に従い `WezTerm` 本体および表示用フォント (`Cica`, `Nerd Font`) を導入します. 設定ファイルは `~/.config/wezterm/` に配置済みのためそのまま反映されます.  
 - **クリップボード連携:** Neovim や Yazi のヤンクを OS のクリップボードと同期するため, ディスプレイサーバに応じて導入します.  
   - X11 環境: `sudo apt install -y xclip`  
   - Wayland 環境: `sudo apt install -y wl-clipboard`  
-- **日本語入力 (IME):** 必要に応じて `sudo apt install -y fcitx5 fcitx5-mozc` を導入します.  
 
 ### 4.3. Windows ネイティブ環境  
 
