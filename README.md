@@ -241,7 +241,7 @@ Neovimの設定ディレクトリを作成します.
 mkdir "%LOCALAPPDATA%\nvim"  
 ```  
 
-GitHubに保存している`Neovim`フォルダの**中身**を以下へコピーしてください.  
+GitHubに保存している`nvim`フォルダの**中身**を以下へコピーしてください.  
 
 ```text  
 %LOCALAPPDATA%\nvim\  
@@ -362,7 +362,7 @@ wezterm --version
 mkdir "%USERPROFILE%\.config\wezterm"  
 ```  
 
-GitHubに保存している`WezTerm`フォルダの中身を以下へコピーしてください.  
+GitHubに保存している`wezterm`フォルダの中身を以下へコピーしてください.  
 
 ```text  
 %USERPROFILE%\.config\wezterm\  
@@ -450,7 +450,7 @@ WindowsにおけるYaziの設定ディレクトリは以下です.
 mkdir "%APPDATA%\Roaming\yazi\config"  
 ```  
 
-GitHubに保存している`Yazi`フォルダの中身を以下へコピーしてください.  
+GitHubに保存している`yazi`フォルダの中身を以下へコピーしてください.  
 
 ```text  
 %APPDATA%\Roaming\yazi\config\  
