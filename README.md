@@ -77,7 +77,7 @@ dotfiles/
 │       └── y.bat      # Command Prompt 用 yazi ラッパー  
 └── config/            # 全 OS 共通設定 (すべて小文字に統一)  
     ├── git/  
-    │   ├── .gitconfig # Git・delta 設定 (個人情報は ~/.config/git/local へ分離)  
+    │   ├── config # Git・delta 設定 (個人情報は ~/.config/git/local へ分離)  
     │   └── local      # Git 個人情報
     ├── mise/  
     │   └── config.toml # ツール・言語バージョン定義  
