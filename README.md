@@ -54,7 +54,7 @@ flowchart LR
 | `apt` (Linux 最小基盤) | `curl`, `ca-certificates`, `git` | リポジトリおよび `mise` の取得 |  
 | `winget` (Windows 最小基盤) | `Git.Git`, `jdx.mise` | Git (`file.exe` 含む) および `mise` 本体の導入 |  
 | `mise` (言語ランタイム) | `rust`, `zig`, `java` (`temurin-21`), `python` (`3.12`) | 各言語の開発環境 (`zig` は C/C++ コンパイラ兼務) |  
-| `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf` | エディタ, ファイラ, 検索, 差分表示 |  
+| `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf`, `tree-sitter` | エディタ, ファイラ, 検索, 差分表示 |  
 | 個別導入 (GUI / OS 連携) | `WezTerm`, フォント (`Cica` `Nerd Font`) | ターミナル描画およびアイコン・日本語表示 |  
 
 > [!NOTE]  
