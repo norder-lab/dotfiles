@@ -170,11 +170,29 @@ require("lazy").setup({
         build = ":TSUpdate",
         config = function()
             require("nvim-treesitter").install({
+                -- メイン言語
                 "rust",
                 "java",
                 "python",
                 "c",
                 "cpp",
+                -- Web
+                "html",
+                "css",
+                "javascript",
+                -- ドキュメント（2つ必要）
+                "markdown",
+                "markdown_inline",
+                -- Neovim / 設定ファイル / Git
+                "lua",
+                "vim",
+                "vimdoc",
+                "toml",
+                "json",
+                "yaml",
+                "bash",
+                "diff",
+                "gitcommit",
             })
 
             vim.api.nvim_create_autocmd("FileType", {
@@ -184,6 +202,19 @@ require("lazy").setup({
                     "python",
                     "c",
                     "cpp",
+                    "html",
+                    "css",
+                    "javascript",
+                    "markdown",
+                    "lua",
+                    "vim",
+                    "help",
+                    "toml",
+                    "json",
+                    "yaml",
+                    "sh",
+                    "diff",
+                    "gitcommit",
                 },
                 callback = function()
                     vim.treesitter.start()
@@ -202,13 +233,8 @@ require("lazy").setup({
             lint.linters_by_ft = {
                 -- program lang
                 rust = { "clippy" },
-
-                java = { "pmd" }, --None 
-
+                java = { "pmd" },
                 python = { "ruff" },
-
-                c = { "cpplint" },
-                cpp = { "cpplint" },
             }
 
             vim.api.nvim_create_autocmd({ "BufWritePost" }, {
