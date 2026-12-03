@@ -1,7 +1,7 @@
 # README  
 
 初回更新日: 2026/08/09(日)  
-最終更新日: 2026/12/02(水)  
+最終更新日: 2026/12/03(木)  
 作成者: norder  
 
 
@@ -51,10 +51,10 @@ flowchart LR
 
 | 管理元 | ツール・言語 | 用途 |  
 |:---|:---|:---|  
-| `apt` (Linux 最小基盤) | `curl`, `ca-certificates` | アーカイブおよび `mise` の取得 |  
+| `apt` (Linux 最小基盤) | `curl`, `ca-certificates`, `git` | アーカイブおよび `mise` の取得 |  
 | `winget` (Windows 最小基盤) | `Git.Git`, `jdx.mise` | Git (`file.exe` 含む) および `mise` 本体の導入 |  
 | `mise` (言語ランタイム) | `rust`, `zig`, `java` (`temurin-21`), `python` (`3.12`) | 各言語の開発環境 (`zig` は C/C++ コンパイラ兼務) |  
-| `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf`, `git` | エディタ, ファイラ, 検索, 差分表示 |  
+| `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf` | エディタ, ファイラ, 検索, 差分表示 |  
 | 個別導入 (GUI / OS 連携) | `WezTerm`, フォント (`Cica` `Nerd Font`) | ターミナル描画およびアイコン・日本語表示 |  
 
 > [!NOTE]  
@@ -100,22 +100,41 @@ dotfiles/
 
 ### 4.1. Debian 系 Linux (WSL・デスクトップ共通)  
 
-真っさらな Debian 環境で `git` を事前に導入せず, `curl` のみでアーカイブを取得して環境を構築します.  
-
 #### 4.1.1. 最小ツールの導入 (未導入の場合)  
 
-`curl` が入っていない初期環境では, 先に以下を実行します.  
+`curl` や `git` が入っていない初期環境では, 先に以下を実行します.  
 
 ```bash  
-sudo apt update && sudo apt install -y curl ca-certificates  
+sudo apt update && sudo apt install -y curl ca-certificates git
 ```  
 
-#### 4.1.2. 一括セットアップの実行  
+#### 4.1.2. Windows PATH の遮断 (WSL 環境のみ)  
+
+**WSL 環境である場合のみ, 以下を実行してください**  
+
+WSL 環境ではデフォルトで Windows 側の PATH が継承され, `mise` 導入時のチェックサム検証などでホスト側バイナリと競合する場合があります. 環境を疎結合に保つため, あらかじめ自動継承を無効化します.  
+
+```bash  
+sudo tee -a /etc/wsl.conf << 'EOF'
+[interop]
+appendWindowsPath = false
+EOF
+```  
+
+追記後, Windows 側の PowerShell 等から WSL を再起動して設定を反映します.  
+
+```powershell  
+wsl --shutdown
+```  
+
+再起動後, `echo $PATH` に `/mnt/c/` 配下のパスが含まれていないことを確認してください.  
+
+#### 4.1.3. 一括セットアップの実行  
 
 以下のワンライナーを実行します.  
 
 ```bash  
-curl -fsSL https://github.com/norder-lab/dotfiles/archive/refs/heads/main.tar.gz | tar -xz && bash dotfiles-main/install.sh && rm -rf dotfiles-main  
+git clone --depth 1 https://github.com/norder-lab/dotfiles.git /tmp/dotfiles && bash /tmp/dotfiles/install.sh && rm -rf /tmp/dotfiles
 ```  
 
 このコマンドにより, 以下の処理が順に実行されます.  
@@ -123,9 +142,9 @@ curl -fsSL https://github.com/norder-lab/dotfiles/archive/refs/heads/main.tar.gz
 1. `config/` 配下の各ディレクトリを `~/.config/` へ実体コピーします (既存ディレクトリがある場合はタイムスタンプ付き `.bak` へ退避).  
 2. `os/linux/.bashrc` を `~/.bashrc` へ実体コピーします.  
 3. `mise` 本体を `~/.local/bin/mise` へ導入し, `mise install` で `config/mise/config.toml` に定義された全ツールをインストールします.  
-4. 展開に使用した一時フォルダ `dotfiles-main` を削除します.  
+4. クローンに使用した一時ディレクトリ `/tmp/dotfiles` を削除します.
 
-#### 4.1.3. シェル設定の反映と確認  
+#### 4.1.4. シェル設定の反映と確認  
 
 以下を実行して `.bashrc` を読み込み, `mise` と各ツールへパスが通っていることを確認します.  
 
@@ -147,10 +166,18 @@ GUI を備えた Debian 系 Linux へ直接導入する場合は, CLI 環境に�
 
 ### 4.3. Windows ネイティブ環境  
 
+#### 4.3.1. 最小ツールの導入 (未導入の場合)  
+
+```powershell
+winget install Git.Git
+```
+
+#### 4.3.2. 一括セットアップの実行
+
 PowerShell から以下のワンライナーを実行します. [未検証]  
 
 ```powershell  
-irm https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip -OutFile d.zip; Expand-Archive d.zip -DestinationPath d -Force; .\d\dotfiles-main\install.ps1; Remove-Item d.zip, d -Recurse -Force
+git clone --depth 1 https://github.com/norder-lab/dotfiles.git $env:TEMP\dotfiles; & $env:TEMP\dotfiles\install.ps1; Remove-Item $env:TEMP\dotfiles -Recurse -Force
 ```  
 
 このスクリプトにより, 以下の処理が実行されます.  
@@ -158,11 +185,11 @@ irm https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip -OutFile 
 1. ユーザー環境変数 `XDG_CONFIG_HOME` を `%USERPROFILE%\.config` に, `YAZI_CONFIG_HOME` を `%USERPROFILE%\.config\yazi` に設定します.  
 2. `config/` 配下を `%USERPROFILE%\.config\` へ実体コピーします (既存があれば `.bak` へ退避).  
 3. `os/windows/profile.ps1` を PowerShell プロファイル (`$PROFILE`) へ, `os/windows/y.bat` を `%USERPROFILE%\.local\bin\` へコピーして PATH を通します.  
-4. `winget` で `Git.Git` と `jdx.mise` を導入し, `mise install` でツール群を復元します.  
+4. `winget` で `jdx.mise` を導入し, `mise install` でツール群を復元します.  
 
 実行後, ターミナルを再起動し, `mise list` でツールが導入されていることを確認します.  
 
-#### 4.3.1. Windows 固有の追加導入 (必要に応じて)  
+#### 4.3.3. Windows 固有の追加導入 (必要に応じて)  
 
 - **WezTerm 本体:** `winget install wez.wezterm` で導入します.  
 - **Yazi の MIME 判定 (`file.exe`):** Yazi がファイル種別を判定できない場合, ユーザー環境変数 `YAZI_FILE_ONE` に `C:\Program Files\Git\usr\bin\file.exe` を設定します.  
@@ -175,8 +202,8 @@ irm https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip -OutFile 
 `config/git/config` に以下が含まれていることを前提とします.  
 
 ```ini  
-[include]  
-    path = ~/.config/git/local  
+[include]
+    path = ~/.config/git/local
 ```  
 
 環境構築後, 各端末で `~/.config/git/local` を作成し, 利用者自身の名義を記述します.  

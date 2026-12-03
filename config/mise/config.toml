@@ -1,7 +1,6 @@
 [tools]
 rust = "latest"
 zig = "latest"
-git = { version = "latest", os = ["linux"] }
 java = "temurin-21"
 python = "3.12"
 neovim = "latest"

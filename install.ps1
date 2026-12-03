@@ -41,10 +41,7 @@ if (Test-Path $YBatSrc) {
     }
 }
 
-# 4. Git / mise の導入とツール群の一括復元
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-    winget install -e --id Git.Git --accept-package-agreements --accept-source-agreements
-}
+# 4. mise の導入とツール群の一括復元
 if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
     winget install -e --id jdx.mise --accept-package-agreements --accept-source-agreements
 }
