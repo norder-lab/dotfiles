@@ -115,7 +115,7 @@ sudo apt update && sudo apt install -y curl ca-certificates
 以下のワンライナーを実行します.  
 
 ```bash  
-curl -fsSL [https://github.com/norder-lab/dotfiles/archive/refs/heads/main.tar.gz](https://github.com/norder-lab/dotfiles/archive/refs/heads/main.tar.gz) | tar -xz && bash dotfiles-main/install.sh && rm -rf dotfiles-main  
+curl -fsSL https://github.com/norder-lab/dotfiles/archive/refs/heads/main.tar.gz | tar -xz && bash dotfiles-main/install.sh && rm -rf dotfiles-main  
 ```  
 
 このコマンドにより, 以下の処理が順に実行されます.  
@@ -150,7 +150,7 @@ GUI を備えた Debian 系 Linux へ直接導入する場合は, CLI 環境に�
 PowerShell から以下のワンライナーを実行します. [未検証]  
 
 ```powershell  
-irm [https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip](https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip) -OutFile d.zip; Expand-Archive d.zip -Force; .\d\dotfiles-main\install.ps1; Remove-Item d.zip, d -Recurse -Force  
+irm https://github.com/norder-lab/dotfiles/archive/refs/heads/main.zip -OutFile d.zip; Expand-Archive d.zip -DestinationPath d -Force; .\d\dotfiles-main\install.ps1; Remove-Item d.zip, d -Recurse -Force
 ```  
 
 このスクリプトにより, 以下の処理が実行されます.  
