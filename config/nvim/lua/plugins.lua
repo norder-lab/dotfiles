@@ -175,9 +175,6 @@ require("lazy").setup({
                 "python",
                 "c",
                 "cpp",
-                "html",
-                "css",
-                "javascript",
             })
 
             vim.api.nvim_create_autocmd("FileType", {
@@ -187,9 +184,6 @@ require("lazy").setup({
                     "python",
                     "c",
                     "cpp",
-                    "html",
-                    "css",
-                    "javascript",
                 },
                 callback = function()
                     vim.treesitter.start()
@@ -215,11 +209,6 @@ require("lazy").setup({
 
                 c = { "cpplint" },
                 cpp = { "cpplint" },
-
-                html = { "htmlhint" },
-                css = { "stylelint" },
-                javascript = { "eslint_d" },
-
             }
 
             vim.api.nvim_create_autocmd({ "BufWritePost" }, {
