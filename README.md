@@ -51,9 +51,9 @@ flowchart LR
 
 | 管理元 | ツール・言語 | 用途 |  
 |:---|:---|:---|  
-| `apt` (Linux 最小基盤) | `curl`, `ca-certificates`, `git`, `file` | リポジトリおよび `mise` の取得 |  
+| `apt` (Linux 最小基盤) | `build-essential`, `curl`, `ca-certificates`, `git`, `file` | リポジトリおよび `mise` の取得 |  
 | `winget` (Windows 最小基盤) | `Git.Git`, `jdx.mise` | Git (`file.exe` 含む) および `mise` 本体の導入 |  
-| `mise` (言語ランタイム) | `rust`, `zig`, `java` (`temurin-21`), `python` (`3.12`) | 各言語の開発環境 (`zig` は C/C++ コンパイラ兼務) |  
+| `mise` (言語ランタイム) | `rust`, `java` (`temurin-21`), `python` (`3.12`) | 各言語の開発環境 (`zig` は C/C++ コンパイラ兼務) |  
 | `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf`, `tree-sitter`, `ruff`, `cpplint` | エディタ, ファイラ, 検索, 差分表示, リンター等 |  
 | 個別導入 (GUI / OS 連携) | `WezTerm`, フォント (`Cica` `Nerd Font`) | ターミナル描画およびアイコン・日本語表示 |  
 
@@ -105,10 +105,10 @@ dotfiles/
 
 #### 4.1.1. 最小ツールの導入 (未導入の場合)  
 
-`curl` や `git` `file` が入っていない初期環境では, 先に以下を実行します.  
+`curl` や `git` `file` `build-essential` が入っていない初期環境では, 先に以下を実行します.  
 
 ```bash  
-sudo apt update && sudo apt install -y curl ca-certificates git file
+sudo apt update && sudo apt install -y curl ca-certificates git file build-essential
 ```  
 
 #### 4.1.2. Windows PATH の遮断 (WSL 環境のみ)  

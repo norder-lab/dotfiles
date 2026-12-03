@@ -1,6 +1,5 @@
 [tools]
 rust = "latest"
-zig = "latest"
 java = "temurin-21"
 python = "3.12"
 neovim = "latest"
@@ -11,4 +10,3 @@ ripgrep = "latest"
 fzf = "latest"
 tree-sitter = "latest"
 ruff = "latest"
-"pipx:cpplint" = "latest"
