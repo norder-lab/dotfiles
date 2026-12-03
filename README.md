@@ -51,7 +51,7 @@ flowchart LR
 
 | 管理元 | ツール・言語 | 用途 |  
 |:---|:---|:---|  
-| `apt` (Linux 最小基盤) | `curl`, `ca-certificates`, `git` | アーカイブおよび `mise` の取得 |  
+| `apt` (Linux 最小基盤) | `curl`, `ca-certificates`, `git` | リポジトリおよび `mise` の取得 |  
 | `winget` (Windows 最小基盤) | `Git.Git`, `jdx.mise` | Git (`file.exe` 含む) および `mise` 本体の導入 |  
 | `mise` (言語ランタイム) | `rust`, `zig`, `java` (`temurin-21`), `python` (`3.12`) | 各言語の開発環境 (`zig` は C/C++ コンパイラ兼務) |  
 | `mise` (CLI・エディタ) | `neovim`, `yazi`, `delta`, `fd`, `ripgrep`, `fzf` | エディタ, ファイラ, 検索, 差分表示 |  
@@ -74,15 +74,16 @@ dotfiles/
 │   ├── linux/  
 │   │   └── .bashrc    # bash 設定 (mise 有効化, fzf 連携, yazi ラッパー)  
 │   └── windows/  
-│       ├── profile.ps1 # PowerShell プロファイル  
 │       └── y.bat      # Command Prompt 用 yazi ラッパー  
 └── config/            # 全 OS 共通設定 (すべて小文字に統一)  
     ├── git/  
-    │   └── config     # Git・delta 設定 (個人情報は ~/.config/git/local へ分離)  
+    │   ├── .gitconfig # Git・delta 設定 (個人情報は ~/.config/git/local へ分離)  
+    │   └── local      # Git 個人情報
     ├── mise/  
     │   └── config.toml # ツール・言語バージョン定義  
     ├── nvim/  
     │   ├── init.lua  
+    │   ├── lazy-lock.lua  
     │   └── lua/  
     │       ├── autocmd.lua  
     │       ├── keymaps.lua  
@@ -92,6 +93,8 @@ dotfiles/
     │   ├── wezterm.lua  
     │   └── keybind.lua  
     └── yazi/  
+        ├── keymap.toml  
+        ├── theme.toml  
         └── yazi.toml  
 ```  
 
