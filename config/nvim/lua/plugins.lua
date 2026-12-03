@@ -170,14 +170,11 @@ require("lazy").setup({
         build = ":TSUpdate",
         config = function()
             require("nvim-treesitter").install({
+                "rust",
+                "java",
+                "python",
                 "c",
                 "cpp",
-                "java",
-                "sql",
-                "r",
-                "python",
-                "rust",
-                "go",
                 "html",
                 "css",
                 "javascript",
@@ -185,14 +182,11 @@ require("lazy").setup({
 
             vim.api.nvim_create_autocmd("FileType", {
                 pattern = {
+                    "rust",
+                    "java",
+                    "python",
                     "c",
                     "cpp",
-                    "java",
-                    "sql",
-                    "r",
-                    "python",
-                    "rust",
-                    "go",
                     "html",
                     "css",
                     "javascript",
@@ -222,26 +216,9 @@ require("lazy").setup({
                 c = { "cpplint" },
                 cpp = { "cpplint" },
 
-                go = { "golangcilint" },
-
                 html = { "htmlhint" },
                 css = { "stylelint" },
-                scss = { "stylelint" },
                 javascript = { "eslint_d" },
-                typescript = { "eslint_d" },
-
-                lua = { "luacheck" },
-
-                r = { "lintr" }, --None 
-
-                -- data lang
-                sql = { "sqlfluff" },
-
-                json = { "jsonlint" },
-
-                yaml = { "yamllint" },
-
-                toml = { "tombi" },
 
             }
 

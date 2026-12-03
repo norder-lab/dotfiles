@@ -9,9 +9,8 @@ edit_file = [
 default = [
     { run = 'start "" "%s"', orphan = true, for = "windows" },
 ]
-
 reveal = [
-    { run = 'explorer /select,"%s"', orphan = true, desc = "Reveal", for = "windows" }
+    { run = 'explorer /select,"%s"', orphan = true, desc = "Reveal", for = "windows" },
 ]
 
 [open]
