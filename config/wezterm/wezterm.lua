@@ -23,6 +23,7 @@ config.window_decorations = "RESIZE"
 
 -- テーマをNordに設定
 config.color_scheme = 'nord'
+local scheme = wezterm.color.get_builtin_schemes()[config.color_scheme]
 
 ----------------------------------------------------------
 -- Window Setting
@@ -47,8 +48,60 @@ end)
 -- Tab Setting
 ----------------------------------------------------------
 
--- タブを無効化
-config.enable_tab_bar = false
+config.show_new_tab_button_in_tab_bar = false
+config.hide_tab_bar_if_only_one_tab = true
+config.use_fancy_tab_bar = false
+
+-- Nordのパレットから色を自動取得してタブバーと余白に適用
+if scheme then
+  config.window_frame = {
+    active_titlebar_bg = scheme.background,
+    inactive_titlebar_bg = scheme.background,
+  }
+  config.colors = {
+    tab_bar = {
+      background = scheme.background,
+      active_tab = {
+        bg_color = scheme.ansi[1],
+        fg_color = scheme.foreground,
+      },
+      inactive_tab = {
+        bg_color = scheme.background,
+        fg_color = scheme.brights[1],
+      },
+      inactive_tab_hover = {
+        bg_color = scheme.ansi[1],
+        fg_color = scheme.foreground,
+      },
+    },
+  }
+end
+
+-- タブの最大幅を広げて文字切れを防ぐ
+config.tab_max_width = 32
+
+-- タブのタイトルを「アイコン + 環境/アプリ名」に整形
+wezterm.on("format-tab-title", function(tab)
+  local pane = tab.active_pane
+  local proc = pane.foreground_process_name:match("([^/\\]+)$") or ""
+  local name = proc:gsub("%.exe$", ""):gsub("^wslhost$", "wsl")
+
+  -- WSLドメイン経由で開いている場合も wsl に統一
+  if (pane.domain_name or ""):match("^WSL") then
+    name = "wsl"
+  end
+
+  -- アイコン定義
+  local icons = {
+    nvim = "",
+    vim = "",
+    wsl = "",
+    yazi = "",
+  }
+  local icon = icons[name] or ""
+
+  return "  " .. icon .. "  " .. name .. "  "
+end)
 
 ----------------------------------------------------------
 -- Font Setting
@@ -58,7 +111,7 @@ config.font = wezterm.font_with_fallback({
     'Cica',
     'Symbols Nerd Font', -- アイコン欠けだけを補完するNerd公式フォント
 })
-config.font_size = 13.0
+config.font_size = 15.2
 config.line_height = 1.1
 
 ----------------------------------------------------------
