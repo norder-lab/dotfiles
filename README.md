@@ -60,6 +60,8 @@ OS の初期セットアップおよび `mise` の取得・ビルドに必要な
 | `ca-certificates` | HTTPS 通信の証明書検証に必要なルート証明書パッケージです.                                                        |  
 | `git`             | リポジトリのクローンおよびソースコードのバージョン管理に使用します.                                              |  
 | `file`            | ファイル種別 (MIME タイプ) を判定するコマンドです. `yazi` のプレビュー判定でも利用します.                        |  
+| `libncurses-dev`  | `erlang` のソースビルド時に端末制御ライブラリとして必要になる開発用ヘッダです.                                   |  
+| `libssl-dev`      | `erlang` のビルドおよび SSL/TLS 通信機能を有効にするために必要な開発用ヘッダです.                                |  
 
 #### 2.2.2. `winget` (Windows 最小基盤)  
 
@@ -155,10 +157,10 @@ dotfiles/
 
 #### 4.1.1. 最小ツールの導入 (未導入の場合)  
 
-`curl` や `git` `file` `build-essential` が入っていない初期環境では, 先に以下を実行します.  
+`curl` や `git` , `build-essential` などの最小基盤パッケージが未導入の初期環境では, 先に以下を実行します.  
 
 ```bash  
-sudo apt update && sudo apt install -y curl ca-certificates git file build-essential
+sudo apt update && sudo apt install -y curl ca-certificates git file build-essential libncurses-dev libssl-dev
 ```  
 
 #### 4.1.2. Windows PATH の遮断 (WSL 環境のみ)  
