@@ -218,8 +218,13 @@ require("lazy").setup({
                     "diff",
                     "gitcommit",
                 },
-                callback = function()
+                callback = function(ev)
                     vim.treesitter.start()
+                    vim.bo.smartindent = false
+                    local skip = { python = true, yaml = true, markdown = true }
+                    if not skip[ev.match] then
+                        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                    end
                 end,
             })
         end,

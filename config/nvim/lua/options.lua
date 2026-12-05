@@ -18,12 +18,10 @@ vim.opt.number = true
 
 -- タブのスペース変換をon
 vim.opt.expandtab = true
-
--- タブ幅を4にする
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
--- スマートインデントをon
-vim.opt.smartindent = true
+vim.opt.softtabstop = -1
+vim.opt.shiftround = true
 vim.opt.autoindent = true
 
 -- スペースなどの見た目を変更│┃
