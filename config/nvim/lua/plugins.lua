@@ -174,6 +174,7 @@ require("lazy").setup({
                 "rust",
                 "java",
                 "python",
+                "gleam",
                 "c",
                 "cpp",
                 -- Web
@@ -200,6 +201,7 @@ require("lazy").setup({
                     "rust",
                     "java",
                     "python",
+                    "gleam",
                     "c",
                     "cpp",
                     "html",
