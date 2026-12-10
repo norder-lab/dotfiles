@@ -65,3 +65,6 @@ if vim.fn.has("win32") == 1 then
     vim.opt.shell = "cmd.exe"
     vim.opt.shellcmdflag = "/s /c"
 end
+
+-- ターミナルモードでのカーソル点滅を切る
+vim.opt.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon0"
