@@ -335,6 +335,7 @@ fzf --version
 | `<leader>fb`        | N      | `fzf` バッファ検索                             |  
 | `<leader>fh`        | N      | `fzf` ファイル履歴検索                         |  
 | `<leader>fc`        | N      | `fzf` コミット履歴検索                         |  
+| `<C-/>`             | N / I  | フローティングターミナルの切り替え             |  
 
 ### 6.2. WezTerm  
 
