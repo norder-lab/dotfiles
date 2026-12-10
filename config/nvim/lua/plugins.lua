@@ -319,4 +319,26 @@ require("lazy").setup({
             })
         end,
     },
+
+    -- toggle term
+    {
+        "akinsho/toggleterm.nvim",
+        version = "*",
+        opts = {
+            keys = {
+                { "<C-/>", "<cmd>ToggleTerm<cr>", mode = { "n", "t" }, desc = "Toggle Terminal" },
+                { "<C-_>", "<cmd>ToggleTerm<cr>", mode = { "n", "t" }, desc = "Toggle Terminal" },
+            },
+            open_mapping = { [[<c-/>]], [[<c-_>]] },
+            direction = "float",
+            start_in_insert = true,
+            persist_mode = true,
+            autochdir = true,
+            float_opts = {
+                border = "rounded",
+                width = function() return math.floor(vim.o.columns * 0.85) end,
+                height = function() return math.floor(vim.o.lines * 0.8) end,
+            },
+        },
+    },
 })
