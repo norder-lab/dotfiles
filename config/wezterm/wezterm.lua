@@ -131,4 +131,13 @@ end
 -- keybindを有効化
 config.keys = require "keybind"
 
+-- 設定の自動更新確認をoff
+config.automatically_reload_config = false
+-- 最大行数を指定
+config.scrollback_lines = 1500
+-- 警告音を無効化
+config.audible_bell = "Disabled"
+-- スクロールバーを削除
+config.enable_scroll_bar = false
+
 return config
