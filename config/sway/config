@@ -31,6 +31,8 @@ output * bg #2e3440 solid_color
 input type:keyboard {
     # US配列なら us に変更
     xkb_layout jp
+    repeat_delay 250
+    repeat_rate 30
 }
 
 input type:touchpad {

@@ -36,3 +36,6 @@ prepend_rules = [
     { mime = "image/*", use = ["open", "reveal"] },
     { mime = "video/*", use = ["open", "reveal"] },
 ]
+
+[mgr]
+show_hidden = ture
