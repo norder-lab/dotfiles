@@ -224,7 +224,7 @@ GUI を備えた Debian 系 Linux へ直接導入する場合は, CLI 環境に�
 - **WezTerm 本体とフォント:**
     公式手順に従い `WezTerm` 本体および表示用フォント (`Cica`, `Nerd Font`) を導入します. 設定ファイルは `~/.config/wezterm/` に配置済みのためそのまま反映されます.  
 - **wayland:**
-    `sudo apt install sway swaylock swaybg waybar grim slurp wl-clipboard libpam-systemd` より `Sway` と関連ツールを導入します. 設定ファイルは `~/.config/sway/` に配置済みのためそのまま反映されます.
+    `sudo apt install sway swaylock swaybg waybar swayidle grim slurp wl-clipboard libpam-systemd` より `Sway` と関連ツールを導入します. 設定ファイルは `~/.config/sway/` に配置済みのためそのまま反映されます.
 
 ### 4.3. Windows ネイティブ環境  
 

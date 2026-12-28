@@ -117,3 +117,5 @@ mode "resize" {
 bindsym $mod+r mode "resize"
 
 include /etc/sway/config.d/*
+
+exec swayidle -w before-sleep 'swaylock -f -c 2e3440'
