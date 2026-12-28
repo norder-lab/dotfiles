@@ -1,0 +1,60 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "spacing": 8,
+
+  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-center": ["clock"],
+  "modules-right": ["pulseaudio", "network", "battery", "custom/ime"],
+
+  "sway/workspaces": {
+    "disable-scroll": true,
+    "all-outputs": true,
+    "format": "{name}"
+  },
+
+  "sway/mode": {
+    "format": "[{}]"
+  },
+
+  "clock": {
+    "format": " {:%m/%d (%a) %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": " MUTE",
+    "format-icons": {
+      "default": ["", "", ""]
+    },
+    "scroll-step": 5
+  },
+
+  "network": {
+    "format-wifi": "{icon} {essid}",
+    "format-ethernet": "󰈀 ETH",
+    "format-disconnected": "󰤭",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "tooltip-format": "{ifname}: {ipaddr}"
+  },
+
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": " {capacity}%",
+    "format-plugged": " {capacity}%",
+    "format-icons": ["", "", "", "", ""]
+  },
+
+  "custom/ime": {
+    "exec": "if [ \"$(fcitx5-remote 2>/dev/null)\" = \"2\" ]; then printf '{\"text\":\" あ\",\"class\":\"jp\"}\\n'; else printf '{\"text\":\" A\",\"class\":\"en\"}\\n'; fi",
+    "return-type": "json",
+    "interval": 1,
+    "on-click": "fcitx5-remote -t"
+  }
+}
