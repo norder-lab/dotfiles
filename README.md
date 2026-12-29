@@ -108,13 +108,6 @@ Windows 環境における最小基盤ツールを導入します.
 |:------------------------:|:------------------------------------------------------------------------------------|  
 | `WezTerm`                | GPU アクセラレーション対応のクロスプラットフォームなターミナルエミュレータです.     |  
 | `Cica` / `Nerd Font`     | 日本語表示および各種アイコン表示に対応したプログラミング用フォントです.             |  
-| `sway`                   | i3 互換の Wayland タイル型コンポジタ (ウィンドウマネージャ) です.                   |  
-| `swaylock`               | Wayland 環境向けの軽量な画面ロックユーティリティです.                               |  
-| `swaybg`                 | Wayland 環境のデスクトップ背景に壁紙を表示するツールです.                           |  
-| `waybar`                 | Sway などの Wayland 環境で使えるカスタマイズ可能なステータスバーです.               |  
-| `grim`                   | Wayland 環境でスクリーンショットを撮影する CLI ツールです.                          |  
-| `slurp`                  | Wayland 環境で画面上の領域を選択し, 座標を取得するツールです (`grim` と併用).       |  
-| `wl-clipboard`           | Linux デスクトップ環境 (X11 / Wayland) でクリップボード連携を行うツールです.        |  
 | `zenhan`                 | Windows 環境の Neovim でモード切替時に IME を自動制御するユーティリティです (任意). |  
 
 > [!NOTE]  
@@ -223,8 +216,6 @@ GUI を備えた Debian 系 Linux へ直接導入する場合は, CLI 環境に�
 
 - **WezTerm 本体とフォント:**
     公式手順に従い `WezTerm` 本体および表示用フォント (`Cica`, `Nerd Font`) を導入します. 設定ファイルは `~/.config/wezterm/` に配置済みのためそのまま反映されます.  
-- **wayland:**
-    `sudo apt install sway swaylock swaybg waybar swayidle grim slurp wl-clipboard libpam-systemd` より `Sway` と関連ツールを導入します. 設定ファイルは `~/.config/sway/` に配置済みのためそのまま反映されます.
 
 ### 4.3. Windows ネイティブ環境  
 
