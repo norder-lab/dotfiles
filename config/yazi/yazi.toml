@@ -38,4 +38,4 @@ prepend_rules = [
 ]
 
 [mgr]
-show_hidden = ture
+show_hidden = true
