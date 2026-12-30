@@ -11,12 +11,14 @@ open_html = [
     { run = 'start "" %s1', orphan = true, desc = "Open", for = "windows" },
     { run = 'nvim %s', block = true, desc = "Neovim", for = "linux" },
 ]
-# 標準の open / reveal を Windows 限定で上書きして Linux 側の GUI 起動を無効化
+
 open = [
     { run = 'start "" %s1', orphan = true, desc = "Open", for = "windows" },
+    { run = 'xdg-open %s1', orphan = true, desc = "Open", for = "linux" },
 ]
 reveal = [
     { run = 'explorer /select,%s1', orphan = true, desc = "Reveal", for = "windows" },
+    { run = 'xdg-open %d1', orphan = true, desc = "Reveal", for = "linux" },
 ]
 
 [open]
